@@ -393,7 +393,7 @@ def make_handler(supervisor: ProcessSupervisor):
         def _send_js(self, file_path: Path):
             if file_path.is_file():
                 body = file_path.read_bytes()
-                host = self.headers.get("Host") or "tronclass-bot.onrender.com"
+                host = self.headers.get("Host") or "auto-rollcall-thu-tronclass.onrender.com"
                 proto = self.headers.get("X-Forwarded-Proto", "https" if "onrender.com" in host else "http")
                 base_url = f"{proto}://{host}"
                 body = body.replace(b"__BACKEND_URL__", base_url.encode("utf-8"))
@@ -858,7 +858,7 @@ def _self_ping_loop(interval: int = 180) -> None:
     import urllib.request
     import urllib.error
 
-    url = os.environ.get("RENDER_EXTERNAL_URL", "").rstrip("/") or "https://tronclass-bot.onrender.com"
+    url = os.environ.get("RENDER_EXTERNAL_URL", "").rstrip("/") or "https://auto-rollcall-thu-tronclass.onrender.com"
     target = url + "/healthz"
     # Give the HTTP server a moment to bind.
     time.sleep(20)

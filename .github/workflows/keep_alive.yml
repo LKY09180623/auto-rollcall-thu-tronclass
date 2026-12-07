@@ -2,7 +2,10 @@ name: Keep Alive Render Bot
 
 on:
   schedule:
-    # Run every 10 minutes to prevent Render free-tier spin down
+    # Wake the Render free-tier instance if it was stopped. The in-process
+    # self-ping only keeps an awake instance alive; it cannot restart one that
+    # Render already shut down, so an external ping is required.
+    # GitHub may delay or drop scheduled runs, so this is best effort.
     - cron: "*/10 * * * *"
   workflow_dispatch:
 
@@ -12,5 +15,13 @@ jobs:
     steps:
       - name: Send keep-alive ping to Render
         run: |
-          echo "Pinging Render bot health endpoint..."
-          curl -s -f -m 15 -A "GitHub-Actions-KeepAlive/1.0" "https://tronclass-bot.onrender.com/health" || echo "Ping request completed"
+          url="https://auto-rollcall-thu-tronclass.onrender.com/healthz"
+          # A cold start on the free tier can take about a minute.
+          for i in 1 2 3; do
+            if curl -sS -f -m 120 -A "GitHub-Actions-KeepAlive/1.0" "$url"; then
+              echo; echo "Service is up."; exit 0
+            fi
+            echo "Attempt $i failed, retrying..."; sleep 20
+          done
+          echo "Service did not respond." >&2
+          exit 1
