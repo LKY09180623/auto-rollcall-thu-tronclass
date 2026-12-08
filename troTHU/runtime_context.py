@@ -834,7 +834,7 @@ class LoginResult:
     def should_auto_retry(self) -> bool:
         return self.status in {"missing_session", "transient_error"}
 
-LAST_LOGIN_RESULT = LoginResult(status="missing_credentials", credential_source="missing")
+LAST_LOGIN_RESULT = LoginResult(status="not_attempted", credential_source="none")
 
 TEACHER_LOGIN_RESULT = LoginResult(status="missing_credentials", credential_source="missing")
 
